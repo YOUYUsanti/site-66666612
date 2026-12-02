@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Chitang 的极简数字工坊与纯浏览器离线隐私脱敏、字数与排版清洗台。零上传、断网可用。" />
+  <title>Chitang · 极简数字工坊与离线清洗台</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="seal" aria-hidden="true">墨</span>
+        <div>
+          <h1 class="brand-title">Chitang · 数字工坊</h1>
+          <p class="brand-sub">独立构建 AI 协作工具、轻量自动化与个人文字工程</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill-safe" title="所有文本处理均在当前浏览器本地完成，不发起任何网络请求">🔒 纯本地运算 · 0 网络外发</span>
+        <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="切换深浅色主题">切换深浅</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <section class="panel" aria-labelledby="tool-heading">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">L0 离线实用工具 · 断网可用</span>
+          <h2 id="tool-heading">本地隐私打码 &amp; 字数 / 排版清洗台</h2>
+        </div>
+        <div class="head-buttons">
+          <button id="loadSampleBtn" class="btn btn-ghost" type="button">填入测试样例</button>
+          <button id="clearBtn" class="btn btn-ghost" type="button">清空</button>
+          <button id="copyBtn" class="btn btn-primary" type="button">复制清洗结果</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <fieldset class="control-group">
+          <legend>隐私打码（发给 AI / 贴群前防泄密）</legend>
+          <label><input type="checkbox" data-redact="apiKeys" checked /> API 密钥 / Token</label>
+          <label><input type="checkbox" data-redact="emails" checked /> 电子邮箱</label>
+          <label><input type="checkbox" data-redact="phones" checked /> 手机号</label>
+          <label><input type="checkbox" data-redact="ips" checked /> IPv4 地址</label>
+          <label><input type="checkbox" data-redact="paths" checked /> 本地文件路径</label>
+          <label><input type="checkbox" data-redact="idCards" checked /> 身份证号</label>
+        </fieldset>
+
+        <fieldset class="control-group">
+          <legend>排版清洗（写稿 / 提炼 / 去噪）</legend>
+          <label><input type="checkbox" data-clean="stripZeroWidth" checked /> 去零宽隐形字符</label>
+          <label><input type="checkbox" data-clean="collapseBlankLines" checked /> 压缩多余空行</label>
+          <label><input type="checkbox" data-clean="trimTrailingSpaces" checked /> 去行尾空格</label>
+          <label><input type="checkbox" data-clean="stripMarkdown" /> 剥离 Markdown 符号</label>
+        </fieldset>
+      </div>
+
+      <div class="editor-grid">
+        <div class="pane">
+          <div class="pane-head">
+            <label for="inputText">原文输入（仅留存在当前浏览器内存）</label>
+            <span id="inMeta" class="meta">0 汉字 · 0 字符</span>
+          </div>
+          <textarea
+            id="inputText"
+            rows="12"
+            spellcheck="false"
+            placeholder="把带密钥/邮箱/报错路径的日志，或者待统计字数的小说/提示词粘贴在这里……&#10;&#10;全程本地计算，断网照常工作，绝不向任何服务器发送 1 字节。"
+          ></textarea>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <label for="outputText">安全脱敏 &amp; 清洗结果</label>
+            <span id="redactBadge" class="meta accent">已拦截 0 处敏感信息</span>
+          </div>
+          <textarea
+            id="outputText"
+            rows="12"
+            readonly
+            spellcheck="false"
+            placeholder="尚未输入原文：粘贴后将实时显示安全清洗结果……"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="stats-strip" aria-live="polite">
+        <div class="stat"><span class="stat-k">中文汉字</span><strong id="stCjk">0</strong></div>
+        <div class="stat"><span class="stat-k">英文词数</span><strong id="stLatin">0</strong></div>
+        <div class="stat"><span class="stat-k">去空字符</span><strong id="stNonSpace">0</strong></div>
+        <div class="stat"><span class="stat-k">段落 / 行</span><strong id="stPara">0 / 0</strong></div>
+        <div class="stat"><span class="stat-k">预估 Token</span><strong id="stToken">~0</strong></div>
+        <div class="stat"><span class="stat-k">已打码明细</span><strong id="stDetail">无命中</strong></div>
+      </div>
+    </section>
+
+    <section class="profile-grid" aria-label="关于与代表作品">
+      <article class="panel info-panel">
+        <span class="eyebrow">ABOUT</span>
+        <h3>关于这个站点</h3>
+        <p>
+          这里是 Chitang 的极简数字名片与日常工具台。坚持<strong>零重型框架、零追踪脚本、只放自己每周真会打开的实用工具</strong>。
+        </p>
+        <p class="muted" id="usageSelfCheck">
+          本地复用自检（仅存本机浏览器）：已记录真实使用 0 个不同周次。
+        </p>
+      </article>
+
+      <article class="panel info-panel">
+        <span class="eyebrow">WORKS</span>
+        <h3>正在打磨的个人项目</h3>
+        <ul class="work-list">
+          <li><strong>《文学馆》与《砚田》</strong>：面向长短篇创作的批注、节奏分析与写作辅助环境。</li>
+          <li><strong>AI 智能客服微内核</strong>：零第三方依赖、带防越狱护栏与预算封顶的轻量问答原型。</li>
+          <li><strong>自动化数据哨兵</strong>：定时巡检、盯盘提醒与端到端加密离线冷恢复工具链。</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>66666612.xyz · 静态边缘托管 · 零 Cookie · 零外部跟踪</span>
+      <span id="copyToast" role="status" aria-live="polite"></span>
+    </div>
+  </footer>
+
+  <script src="./cleaner.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
